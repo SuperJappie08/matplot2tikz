@@ -9,6 +9,21 @@ from matplotlib.colors import ColorConverter
 if TYPE_CHECKING:
     from ._tikzdata import TikzData
 
+
+def webcolors_names(spec: str = "css3") -> list[str]:  # noqa: F811
+    global webcolors_names  # noqa: PLW0603
+    if int(webcolors.__version__.split(".")[0]) >= 24:  # noqa: PLR2004
+        webcolors_names = webcolors.names
+        return webcolors.names(spec)
+
+    def names(spec: str = "css3") -> list[str]:
+        assert spec == "css3"  # noqa: S101
+        return sorted(webcolors.CSS3_NAMES_TO_HEX.keys())
+
+    webcolors_names = names
+    return names(spec)
+
+
 # RGB values (as taken from xcolor.dtx):
 builtin_colors = {
     "white": [1, 1, 1],
@@ -33,7 +48,7 @@ builtin_colors = {
 
 
 def _get_closest_colour_name(rgb: np.ndarray) -> tuple[str, int]:
-    wnames: list[str] = webcolors.names("css3")
+    wnames: list[str] = webcolors_names("css3")
     match = wnames[0]
     mindiff = 195076  # = 255**2 * 3 + 1 (maximum difference possible + 1)
     for name in wnames:
